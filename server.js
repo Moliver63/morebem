@@ -121,7 +121,9 @@ const ipOf = req => (req.headers['x-forwarded-for'] || req.socket.remoteAddress 
 function deriveTags(r) {
   const t = [];
   const txt = [r.empreendimento, r.localizacao, r.obs].join(' ');
-  if (r.regiao === 'Frente Mar' || /frente\s*(ao\s*)?mar/i.test(txt)) t.push('Frente mar');
+  const exato = v => String(v || '').trim().toLowerCase();
+  if (r.regiao === 'Frente Mar' || /frente\s*(ao\s*)?mar\b/i.test(txt) || exato(r.obs) === 'frente' || exato(r.localizacao) === 'frente') t.push('Frente mar');
+  if (exato(r.obs) === 'diferenciado') t.push('Diferenciado');
   if (/kit\s?net|studio|estúdio/i.test(txt)) t.push('Kitnet');
   return t;
 }
@@ -347,7 +349,8 @@ R('POST', '/api/imoveis/import', async (c) => {
     if (!ref || !TIPOS.includes(x.tipo)) { ignorados++; continue; }
     const i = db.imoveis.findIndex(y => y.ref === ref);
     const keep = i >= 0 ? { publicar: db.imoveis[i].publicar, revisado: db.imoveis[i].revisado, tags: db.imoveis[i].tags, criado: db.imoveis[i].criado } : { criado: now() };
-    const r = normImovel({ ...x, tags: x.tags || keep.tags }, {});
+    const bx = { ...x }; if (x.tags || keep.tags) bx.tags = x.tags || keep.tags; else delete bx.tags;
+    const r = normImovel(bx, {});
     r.ref = ref; Object.assign(r, Object.fromEntries(Object.entries(keep).filter(([, v]) => v !== undefined)));
     r.flags = Array.isArray(x.flags) ? x.flags.map(f => clean(String(f), 80)).slice(0, 10) : [];
     if (i >= 0) { db.imoveis[i] = r; atualizados++; } else { db.imoveis.push(r); novos++; }

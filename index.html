@@ -53,7 +53,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <header class="hdr"><div class="wrap hdr-in">
   <a href="#topo" aria-label="Morebem, início" id="logo-h"></a>
   <nav class="nav" id="nav" aria-label="Principal">
-    <a href="#imoveis" data-go="venda">Comprar</a><a href="#imoveis" data-go="anual">Locação anual</a><a href="#imoveis" data-go="temporada">Temporada</a><a href="#vender">Anunciar imóvel</a><a href="#bairros">Bairros</a><a href="#sobre">Sobre</a>
+    <a href="#imoveis" data-go="venda">Comprar</a><a href="#imoveis" data-go="anual">Locação anual</a><a href="#imoveis" data-go="temporada">Temporada</a><a href="#imoveis" id="nav-fav">♥ Favoritos<span id="favn"></span></a><a href="#vender">Anunciar imóvel</a><a href="#bairros">Bairros</a><a href="#sobre">Sobre</a>
   </nav>
   <a class="btn sm" id="cta-h" href="#contato">Falar com a Morebem</a>
   <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false">☰</button>
@@ -123,7 +123,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 .fbar .tabs{margin:0;flex:1 1 100%}
 .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.card{background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;cursor:pointer;text-align:left;padding:0;transition:transform .18s,box-shadow .18s}
+.card{position:relative;background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
+.cardmain{display:flex;flex-direction:column;flex:1;width:100%;border:0;background:none;padding:0;margin:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.heart{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:#b9b6b2;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+.heart:hover{transform:scale(1.08);color:var(--red)}
+.heart.on{color:var(--red);border-color:var(--red-soft);background:var(--red-soft)}
+.code{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chips{flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font:600 12.5px var(--display);cursor:pointer;color:var(--gray)}
+.chip:hover{border-color:var(--gray)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.fav[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+.mact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(30,20,20,.12)}
 .cv{position:relative;aspect-ratio:5/3;overflow:hidden}
 .cv svg{display:block;width:100%;height:100%}
@@ -151,11 +162,13 @@ button,input,select,textarea{font:inherit;color:inherit}
       <button type="button" class="tab" data-t="anual" aria-pressed="false">Locação anual</button>
       <button type="button" class="tab" data-t="temporada" aria-pressed="false">Temporada</button>
     </div>
+    <div class="fld"><label for="f-q">Código ou nome</label><input id="f-q" type="search" placeholder="Ex.: MBV 455 ou Atlantis" autocomplete="off"></div>
     <div class="fld"><label for="f-reg">Bairro</label><select id="f-reg"></select></div>
     <div class="fld"><label for="f-cat">Tipo</label><select id="f-cat"></select></div>
     <div class="fld"><label for="f-dorm">Dormitórios</label><select id="f-dorm"><option value="">Qualquer</option><option value="1">1 ou mais</option><option value="2">2 ou mais</option><option value="3">3 ou mais</option><option value="4">4 ou mais</option></select></div>
     <div class="fld"><label for="f-max">Valor máximo</label><select id="f-max"></select></div>
     <div class="fld"><label for="f-ord">Ordenar</label><select id="f-ord"><option value="rel">Destaques</option><option value="asc">Menor valor</option><option value="desc">Maior valor</option></select></div>
+    <div class="chips" id="chips" role="group" aria-label="Características"></div>
   </div>
   <div class="meta"><span id="count" aria-live="polite"></span><button class="btn ghost sm" id="clear" type="button">Limpar filtros</button></div>
   <div class="grid" id="grid"></div>
@@ -347,7 +360,11 @@ var BANDS={
  anual:[['','Sem limite'],[1500,'até R$ 1.500'],[2500,'até R$ 2.500'],[4000,'até R$ 4.000']],
  temporada:[['','Sem limite'],[300,'até R$ 300 / dia'],[500,'até R$ 500 / dia'],[800,'até R$ 800 / dia'],[1500,'até R$ 1.500 / dia']]
 };
-var DATA=[],BY={},S={t:'venda',reg:'',cat:'',dorm:'',max:'',ord:'rel',n:15};
+var DATA=[],BY={},S={t:'venda',reg:'',cat:'',dorm:'',max:'',ord:'rel',n:15,q:'',tags:[],fav:false};
+var FAV=[];
+try{FAV=JSON.parse(localStorage.getItem('mb_fav')||'[]');if(!Array.isArray(FAV))FAV=[]}catch(e){FAV=[]}
+function saveFav(){try{localStorage.setItem('mb_fav',JSON.stringify(FAV))}catch(e){}var n=$('#favn');if(n)n.textContent=FAV.length?' ('+FAV.length+')':''}
+function toggleFav(r){var i=FAV.indexOf(r);if(i>=0)FAV.splice(i,1);else FAV.push(r);saveFav()}
 
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -415,14 +432,18 @@ function fillRegs(){
   ['#f-reg','#h-reg'].forEach(function(id){fillSelect($(id),list,true)});
 }
 function setTipo(t){
-  S.t=t;S.n=15;document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});
+  S.t=t;S.n=15;S.fav=false;S.tags=[];document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});
   fillBands();fillCats();render();
 }
 function list(){
   var max=+S.max||0,dm=+S.dorm||0;
   var l=DATA.filter(function(p){
+    if(S.fav)return FAV.indexOf(p.r)>=0;
     if(p.t!==S.t)return false;if(S.reg&&p.z!==S.reg)return false;if(S.cat&&p.c!==S.cat)return false;
-    if(dm&&(p.d||0)<dm)return false;if(max&&p.v>max)return false;return true;
+    if(dm&&(p.d||0)<dm)return false;if(max&&p.v>max)return false;
+    if(S.q&&(p.r+' '+p.n+' '+p.z+' '+(p.via||'')).toLowerCase().indexOf(S.q.toLowerCase())<0)return false;
+    if(S.tags.length&&!S.tags.every(function(t){return p.tg&&p.tg.indexOf(t)>=0}))return false;
+    return true;
   });
   if(S.ord==='asc')l.sort(function(a,b){return a.v-b.v});
   else if(S.ord==='desc')l.sort(function(a,b){return b.v-a.v});
@@ -444,14 +465,20 @@ function specs(p){
   return a;
 }
 function cardHtml(p){
-  var sp=specs(p),fm=p.tg&&p.tg.indexOf('Frente mar')>=0;
+  var sp=specs(p),fm=p.tg&&p.tg.indexOf('Frente mar')>=0,on=FAV.indexOf(p.r)>=0;
   var catN=p.c==='Comercial'?'Comercial':p.c;
-  return '<button class="card" data-r="'+esc(p.r)+'" type="button" aria-label="Ver '+esc(p.n)+'"><div class="cv">'+cover(p)+'<span class="badge">'+esc(catN)+'</span>'+(fm?'<span class="badge fm">Frente mar</span>':'')+'</div><div class="cb"><h3>'+esc(p.n)+'</h3><div class="loc">'+esc(p.z)+(p.via?' · '+esc(p.via):'')+'</div>'+(sp.length?'<div class="spec num">'+sp.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':'')+priceHtml(p)+'</div></button>';
+  return '<div class="card"><button class="cardmain" data-r="'+esc(p.r)+'" type="button" aria-label="Ver '+esc(p.n)+'"><div class="cv">'+cover(p)+'<span class="badge">'+esc(catN)+'</span>'+(fm?'<span class="badge fm">Frente mar</span>':'')+'</div><div class="cb"><span class="code">Cód. '+esc(p.r)+'</span><h3>'+esc(p.n)+'</h3><div class="loc">'+esc(p.z)+(p.via?' · '+esc(p.via):'')+'</div>'+(sp.length?'<div class="spec num">'+sp.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':'')+priceHtml(p)+'</div></button><button class="heart'+(on?' on':'')+'" type="button" data-fav="'+esc(p.r)+'" aria-pressed="'+on+'" aria-label="'+(on?'Remover dos favoritos':'Salvar nos favoritos')+'">'+(on?'♥':'♡')+'</button></div>';
+}
+function chips(){
+  var c={};DATA.forEach(function(p){if(p.t===S.t)(p.tg||[]).forEach(function(t){c[t]=(c[t]||0)+1})});
+  var h=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).map(function(t){return '<button type="button" class="chip" data-tag="'+esc(t)+'" aria-pressed="'+(S.tags.indexOf(t)>=0)+'">'+esc(t)+' <span class="num" style="opacity:.6">'+c[t]+'</span></button>'}).join('');
+  h+='<button type="button" class="chip fav" data-favchip aria-pressed="'+S.fav+'">♥ Meus favoritos'+(FAV.length?' ('+FAV.length+')':'')+'</button>';
+  $('#chips').innerHTML=h;
 }
 function render(){
-  var l=list();
-  $('#count').textContent=l.length+(l.length===1?' imóvel encontrado':' imóveis encontrados')+' · '+TIPO[S.t];
-  $('#grid').innerHTML=l.length?l.slice(0,S.n).map(cardHtml).join(''):'<div class="empty" style="grid-column:1/-1">Nenhum imóvel com esses filtros. Amplie o valor ou escolha outro bairro, ou conte o que você procura e a Morebem busca para você.</div>';
+  var l=list();chips();
+  $('#count').textContent=l.length+(l.length===1?' imóvel encontrado':' imóveis encontrados')+' · '+(S.fav?'Favoritos':TIPO[S.t]);
+  $('#grid').innerHTML=l.length?l.slice(0,S.n).map(cardHtml).join(''):'<div class="empty" style="grid-column:1/-1">'+(S.fav?'Você ainda não salvou nenhum imóvel. Toque no coração de um cartão para guardar aqui.':'Nenhum imóvel com esses filtros. Amplie o valor ou escolha outro bairro, ou conte o que você procura e a Morebem busca para você.')+'</div>';
   $('#more').hidden=l.length<=S.n;
   $('#more').textContent='Ver mais imóveis ('+(l.length-S.n)+')';
 }
@@ -467,11 +494,22 @@ function openCard(r){
   if(p.a)pills+='<div class="pill"><b class="num">'+p.a+'</b>m²</div>';
   var tags=(p.tg||[]).map(function(t){return '<span>'+esc(t)+'</span>'}).join('');
   var u=p.t==='anual'?' por mês':p.t==='temporada'?' por diária':'';
-  $('#modal').innerHTML='<button class="mx" data-x aria-label="Fechar">×</button><div class="cv">'+cover(p,true)+'</div><div class="mb"><div class="eyebrow">'+esc(TIPO[p.t])+' · Ref. '+esc(p.r)+'</div><h2 style="margin-top:6px">'+esc(p.n)+'</h2><div class="loc">'+esc(p.c==='Comercial'?'Sala ou comercial':p.c)+' · '+esc(p.z)+(p.via?' · '+esc(p.via):'')+', Balneário Camboriú</div><div class="mprice num">'+brl(p.v)+'<small style="font:400 14px var(--body);color:var(--muted)">'+u+'</small></div>'+(p.mn&&p.mx?'<div class="loc">Na temporada o valor varia de '+brl(p.mn)+' a '+brl(p.mx)+' por diária.</div>':'')+(pills?'<div class="pills">'+pills+'</div>':'')+(tags?'<div class="tg">'+tags+'</div>':'')+'<p class="mnote">Valor sujeito a alteração. O endereço completo e as condições são passados no atendimento.</p><a class="btn" target="_blank" rel="noopener" href="'+esc(link(msg))+'">'+ctaLabel()+'</a></div>';
+  $('#modal').innerHTML='<button class="mx" data-x aria-label="Fechar">×</button><div class="cv">'+cover(p,true)+'</div><div class="mb"><div class="eyebrow">'+esc(TIPO[p.t])+' · Ref. '+esc(p.r)+'</div><h2 style="margin-top:6px">'+esc(p.n)+'</h2><div class="loc">'+esc(p.c==='Comercial'?'Sala ou comercial':p.c)+' · '+esc(p.z)+(p.via?' · '+esc(p.via):'')+', Balneário Camboriú</div><div class="mprice num">'+brl(p.v)+'<small style="font:400 14px var(--body);color:var(--muted)">'+u+'</small></div>'+(p.mn&&p.mx?'<div class="loc">Na temporada o valor varia de '+brl(p.mn)+' a '+brl(p.mx)+' por diária.</div>':'')+(pills?'<div class="pills">'+pills+'</div>':'')+(tags?'<div class="tg">'+tags+'</div>':'')+'<p class="mnote">Valor sujeito a alteração. O endereço completo e as condições são passados no atendimento.</p><div class="mact"><a class="btn" target="_blank" rel="noopener" href="'+esc(link(msg))+'">'+ctaLabel()+'</a><button type="button" class="btn ghost sm" id="mfav" aria-pressed="'+(FAV.indexOf(p.r)>=0)+'">'+(FAV.indexOf(p.r)>=0?'♥ Salvo':'♡ Salvar')+'</button><button type="button" class="btn ghost sm" id="mcopy">Copiar link</button></div></div>';
+  try{history.replaceState(null,'','#imovel/'+encodeURIComponent(p.r))}catch(e){}
+  $('#mfav').onclick=function(){toggleFav(p.r);var on=FAV.indexOf(p.r)>=0;this.textContent=on?'♥ Salvo':'♡ Salvar';this.setAttribute('aria-pressed',on);render()};
+  $('#mcopy').onclick=function(){var u=location.origin+location.pathname+'#imovel/'+encodeURIComponent(p.r),b=this;
+    var done=function(){b.textContent='Link copiado';setTimeout(function(){b.textContent='Copiar link'},1800)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done).catch(function(){window.prompt('Copie o link:',u)});else window.prompt('Copie o link:',u)};
   $('#shade').classList.add('on');
   var x=$('#modal [data-x]');if(x)x.focus();
 }
-function closeCard(){$('#shade').classList.remove('on')}
+function closeCard(){$('#shade').classList.remove('on');if(location.hash.indexOf('#imovel/')===0){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+function openFromHash(){
+  var m=location.hash.match(/^#imovel\/(.+)$/);if(!m)return;
+  var r=decodeURIComponent(m[1]);if(!BY[r])return;
+  if(!S.fav&&BY[r].t!==S.t)setTipo(BY[r].t);
+  openCard(r);
+}
 
 /* ---------- início ---------- */
 function stats(){
@@ -491,15 +529,23 @@ function updateSell(){
 }
 function bind(){
   document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){setTipo(b.dataset.t)})});
+  var qt;$('#f-q').addEventListener('input',function(){var v=this.value;clearTimeout(qt);qt=setTimeout(function(){S.q=v.trim();S.n=15;render()},200)});
+  $('#chips').addEventListener('click',function(e){
+    var t=e.target.closest('[data-tag]'),f=e.target.closest('[data-favchip]');
+    if(t){var i=S.tags.indexOf(t.dataset.tag);if(i>=0)S.tags.splice(i,1);else S.tags.push(t.dataset.tag);S.fav=false;S.n=15;render()}
+    else if(f){S.fav=!S.fav;S.n=15;render()}
+  });
+  $('#nav-fav').addEventListener('click',function(){S.fav=true;S.n=15;render();$('#nav').classList.remove('open')});
   [['#f-reg','reg'],['#f-cat','cat'],['#f-dorm','dorm'],['#f-max','max'],['#f-ord','ord']].forEach(function(x){$(x[0]).addEventListener('change',function(){S[x[1]]=this.value;S.n=15;render()})});
   $('#hsearch').addEventListener('submit',function(e){
-    e.preventDefault();S.reg=$('#h-reg').value;S.cat=$('#h-cat').value;S.dorm=$('#h-dorm').value;S.max=$('#h-max').value;S.n=15;
+    e.preventDefault();S.fav=false;S.reg=$('#h-reg').value;S.cat=$('#h-cat').value;S.dorm=$('#h-dorm').value;S.max=$('#h-max').value;S.n=15;
     $('#f-reg').value=S.reg;$('#f-cat').value=S.cat;$('#f-dorm').value=S.dorm;$('#f-max').value=S.max;render();
     $('#imoveis').scrollIntoView({behavior:'smooth'});
   });
-  $('#clear').addEventListener('click',function(){S.reg=S.cat=S.dorm=S.max='';S.ord='rel';S.n=15;['#f-reg','#f-cat','#f-dorm','#f-max'].forEach(function(i){$(i).value=''});$('#f-ord').value='rel';render()});
+  $('#clear').addEventListener('click',function(){S.reg=S.cat=S.dorm=S.max=S.q='';S.tags=[];S.fav=false;S.ord='rel';S.n=15;$('#f-q').value='';['#f-reg','#f-cat','#f-dorm','#f-max'].forEach(function(i){$(i).value=''});$('#f-ord').value='rel';render()});
   $('#more').addEventListener('click',function(){S.n+=15;render()});
-  $('#grid').addEventListener('click',function(e){var c=e.target.closest('[data-r]');if(c)openCard(c.dataset.r)});
+  $('#grid').addEventListener('click',function(e){var h=e.target.closest('[data-fav]');if(h){toggleFav(h.dataset.fav);render();return}var c=e.target.closest('[data-r]');if(c)openCard(c.dataset.r)});
+  window.addEventListener('hashchange',openFromHash);
   $('#shade').addEventListener('click',function(e){if(e.target.id==='shade'||e.target.closest('[data-x]'))closeCard()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeCard()});
   $('#bgrid').addEventListener('click',function(e){var b=e.target.closest('[data-bz]');if(!b)return;S.reg=b.dataset.bz;$('#f-reg').value=S.reg;S.n=15;render();$('#imoveis').scrollIntoView({behavior:'smooth'})});
@@ -520,7 +566,7 @@ function start(){
 chrome();bind();
 fetch('imoveis-publico.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
   DATA=d;DATA.forEach(function(p){BY[p.r]=p});
-  fillRegs();fillBands();fillCats();stats();bairros();render();
+  fillRegs();fillBands();fillCats();stats();bairros();saveFav();render();openFromHash();
 }).catch(function(){$('#grid').innerHTML='<div class="empty" style="grid-column:1/-1">Não foi possível carregar os imóveis agora. Atualize a página ou fale com a Morebem.</div>'});
 }
 /* Quando o site roda no servidor da Morebem, o contato vem do painel e o formulário de lead aparece. */

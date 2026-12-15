@@ -291,12 +291,13 @@ function editImovel(ref){
     inp('empreendimento','Empreendimento','text','w2')+inp('apto','Unidade (interno)')+inp('regiao','Bairro / região')+inp('localizacao','Rua ou localização','text','w2')+
     inp('dorm','Dormitórios','number')+inp('suites','Suítes','number')+inp('vagas','Vagas','number')+inp('area','Área (m²)','number')+inp('valor','Valor (R$)','number')+inp('min','Diária mínima','number')+inp('max','Diária máxima','number')+
     inp('captador','Captador (interno)')+inp('cocaptador','Co-captador (interno)')+inp('fones','Telefones do proprietário (interno, vírgula)','text','w3')+
-    '<label class="fld w2"><span>Etiquetas no site (vírgula)</span><input name="tags" value="'+esc((r.tags||[]).join(', '))+'"></label>'+
+    '<label class="fld w2"><span>Etiquetas no site (vírgula)</span><input name="tags" value="'+esc((r.tags||[]).join(', '))+'"><span class="sug" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;text-transform:none;letter-spacing:0">'+['Frente mar','Quadra mar','Mobiliado','Piscina','Churrasqueira','Aceita pet','Aceita permuta','Kitnet','Diferenciado'].map(function(t){return '<button type="button" class="btn sec sm" data-sug="'+t+'">'+t+'</button>'}).join('')+'</span></label>'+
     '<label class="fld"><span>Mostrar no site</span><select name="publicar"><option value=""'+(pv===''?' selected':'')+'>Automático</option><option value="1"'+(pv==='1'?' selected':'')+'>Sempre</option><option value="0"'+(pv==='0'?' selected':'')+'>Nunca</option></select></label>'+
     '<label class="fld w3"><span>Observações internas</span><textarea name="obs">'+esc(r.obs||'')+'</textarea></label></div>'+
     '<p class="muted" style="font-size:12.5px;margin:10px 0 0">Captador, unidade, telefones e observações nunca aparecem no site.</p>'+
     '<div class="mfoot">'+(ref&&isAdmin()?'<button type="button" class="btn danger left" id="edel">Excluir</button>':'')+(ref?'<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" name="revisado"'+(r.revisado?' checked':'')+'> Revisado</label>':'')+'<button type="button" class="btn sec" id="ecan">Cancelar</button><button class="btn" type="submit">Salvar</button></div></form>');
   $('#ecan').onclick=closeModal;
+  document.querySelectorAll('[data-sug]').forEach(function(b){b.onclick=function(){var i=$('#ef [name=tags]'),l=i.value.split(',').map(function(x){return x.trim()}).filter(Boolean),k=l.indexOf(b.dataset.sug);if(k>=0)l.splice(k,1);else l.push(b.dataset.sug);i.value=l.join(', ')}});
   if($('#edel'))$('#edel').onclick=function(){if(confirm('Excluir '+ref+' de forma definitiva?'))api('DELETE','/api/imoveis/'+encodeURIComponent(ref)).then(function(){closeModal();toast('Imóvel excluído');route()}).catch(fail)};
   $('#ef').onsubmit=function(e){
     e.preventDefault();var d=Object.fromEntries(new FormData(e.target));

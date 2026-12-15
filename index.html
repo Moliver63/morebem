@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morebem imóveis</title>
+<meta name="claude:search" content="Site de uma imobiliária de Balneário Camboriú com busca de imóveis para comprar, alugar o ano todo ou alugar por temporada. Filtra por bairro, dormitórios e valor, abre a ficha de cada imóvel e leva o contato para o corretor. Tem também página de venda e avaliação do seu imóvel, nas cores vermelho e cinza da marca Morebem.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 421'%3E%3Cpath fill='%23626262' d='M12,405 L125,100 C138,60 150,26 180,23 C212,22 226,52 240,80 L300,200 L300,396 L270,404 C255,404 248,396 238,376 L196,272 C192,264 188,264 184,272 L150,355 C140,376 138,396 120,402 C90,406 50,407 12,405 Z'/%3E%3Cpath fill='%23B83138' d='M300,198 L362,66 C376,30 388,20 408,20 C432,20 448,44 462,76 L575,385 C580,396 580,397 570,397 L470,397 C462,397 456,392 452,380 L404,240 C401,232 398,232 395,240 L345,372 C338,388 322,396 300,396 Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Direção: vermelho e cinza da marca sobre papel claro, skyline de Balneário Camboriú como motivo. Rodapé escuro. */
+:root{
+  --red:#b83138;--red-d:#9a262c;--red-soft:#f6e3e4;
+  --gray:#626262;--ink:#1b1c1f;--muted:#5f6368;--line:#e3e1df;
+  --paper:#ffffff;--bg:#f6f5f3;--card:#ffffff;--dark:#17181b;--dark2:#222327;
+  --display:'Montserrat','Helvetica Neue',Arial,sans-serif;--body:'DM Sans','Helvetica Neue',Arial,sans-serif;
+  --r:14px;color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+img,svg{max-width:100%}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.num{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;text-decoration:none;font:600 15px var(--display);padding:13px 22px;border-radius:999px;background:var(--red);color:#fff;transition:background .15s,transform .15s}
+.btn:hover{background:var(--red-d)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+.btn.sm{padding:9px 16px;font-size:13px}
+.eyebrow{font:600 12px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hdr{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hdr-in{display:flex;align-items:center;gap:24px;height:68px}
+.logo{display:block;height:44px;width:auto}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{text-decoration:none;font:500 14px var(--display);padding:8px 12px;border-radius:8px;color:var(--gray)}
+.nav a:hover{color:var(--red);background:var(--red-soft)}
+.burger{display:none;margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;width:42px;height:42px;cursor:pointer}
+@media (max-width:900px){.nav{display:none;position:absolute;left:0;right:0;top:68px;background:#fff;border-bottom:1px solid var(--line);flex-direction:column;padding:10px 20px 16px}.nav.open{display:flex}.burger{display:block}.hdr .btn{display:none}}
+</style>
+<header class="hdr"><div class="wrap hdr-in">
+  <a href="#topo" aria-label="Morebem, início" id="logo-h"></a>
+  <nav class="nav" id="nav" aria-label="Principal">
+    <a href="#imoveis" data-go="venda">Comprar</a><a href="#imoveis" data-go="anual">Locação anual</a><a href="#imoveis" data-go="temporada">Temporada</a><a href="#vender">Anunciar imóvel</a><a href="#bairros">Bairros</a><a href="#sobre">Sobre</a>
+  </nav>
+  <a class="btn sm" id="cta-h" href="#contato">Falar com a Morebem</a>
+  <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false">☰</button>
+</div></header>
+
+<main id="topo">
+<!-- HERO -->
+<style>
+.hero{position:relative;background:linear-gradient(180deg,#fff 0%,#f1efed 100%);padding:56px 0 44px}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:end}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.04;font-weight:600;color:var(--ink)}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero p.lead{max-width:48ch;color:var(--muted);font-size:18px;margin:18px 0 0}
+.sky{display:block;width:100%;height:auto;align-self:end}
+.search{position:relative;z-index:2;margin-top:34px;background:#fff;border-radius:20px;box-shadow:0 18px 50px rgba(30,20,20,.14);padding:18px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{border:0;background:var(--bg);padding:9px 18px;border-radius:999px;font:600 14px var(--display);cursor:pointer;color:var(--gray)}
+.tab[aria-pressed="true"]{background:var(--red);color:#fff}
+.sgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr auto;gap:10px;align-items:end}
+.fld label{display:block;font:600 11px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin-bottom:5px}
+.fld select,.fld input{width:100%;padding:12px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;appearance:auto}
+@media (max-width:960px){.hero-grid{grid-template-columns:1fr}.sky{display:none}.sgrid{grid-template-columns:1fr 1fr}.sgrid .btn{grid-column:1/-1}}
+</style>
+<section class="hero"><div class="wrap">
+  <div class="hero-grid">
+    <div>
+      <span class="eyebrow">Balneário Camboriú · SC</span>
+      <h1 style="margin-top:12px">Comprar, alugar o ano todo ou passar a <em>temporada</em> em BC.</h1>
+      <p class="lead">A Morebem apresenta imóveis selecionados e acompanha você da primeira visita à assinatura.</p>
+    </div>
+    <svg class="sky" viewBox="0 0 520 250" role="img" aria-label="Skyline de Balneário Camboriú" id="sky"></svg>
+  </div>
+  <form class="search" id="hsearch" aria-label="Buscar imóveis">
+    <div class="tabs" role="group" aria-label="Tipo de negócio">
+      <button type="button" class="tab" data-t="venda" aria-pressed="true">Comprar</button>
+      <button type="button" class="tab" data-t="anual" aria-pressed="false">Locação anual</button>
+      <button type="button" class="tab" data-t="temporada" aria-pressed="false">Temporada</button>
+    </div>
+    <div class="sgrid">
+      <div class="fld"><label for="h-reg">Bairro</label><select id="h-reg"></select></div>
+      <div class="fld"><label for="h-cat">Tipo de imóvel</label><select id="h-cat"></select></div>
+      <div class="fld"><label for="h-dorm">Dormitórios</label><select id="h-dorm"><option value="">Qualquer</option><option value="1">1 ou mais</option><option value="2">2 ou mais</option><option value="3">3 ou mais</option><option value="4">4 ou mais</option></select></div>
+      <div class="fld"><label for="h-max">Valor máximo</label><select id="h-max"></select></div>
+      <button class="btn" type="submit">Ver imóveis</button>
+    </div>
+  </form>
+</div></section>
+
+<!-- NÚMEROS -->
+<style>
+.stats{padding:44px 0 24px}
+.stats-in{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{padding:18px 4px;border-top:3px solid var(--red)}
+.stat b{display:block;font:700 34px var(--display);letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:14px}
+@media (max-width:760px){.stats-in{grid-template-columns:1fr 1fr}}
+</style>
+<section class="stats"><div class="wrap stats-in" id="stats"></div></section>
+
+<!-- IMÓVEIS -->
+<style>
+.sec{padding:56px 0}
+.sec h2{font-size:clamp(26px,3.4vw,38px);font-weight:600;margin-top:8px}
+.sec .sub{color:var(--muted);max-width:60ch;margin:10px 0 0}
+.fbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:24px 0 18px}
+.fbar .fld{flex:1 1 150px;min-width:140px}
+.fbar .tabs{margin:0;flex:1 1 100%}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;cursor:pointer;text-align:left;padding:0;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(30,20,20,.12)}
+.cv{position:relative;aspect-ratio:5/3;overflow:hidden}
+.cv svg{display:block;width:100%;height:100%}
+.badge{position:absolute;left:12px;top:12px;background:#fff;color:var(--ink);font:600 11px var(--display);letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.badge.fm{left:auto;right:12px;background:var(--red);color:#fff}
+.cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cb h3{font-size:17px;font-weight:600;line-height:1.25}
+.loc{color:var(--muted);font-size:14px}
+.spec{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--gray);margin-top:2px}
+.price{margin-top:auto;padding-top:8px;font:700 22px var(--display);letter-spacing:-.01em}
+.price small{font:400 13px var(--body);color:var(--muted)}
+.price .rg{display:block;font:400 12.5px var(--body);color:var(--muted)}
+.more{display:block;margin:26px auto 0}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:var(--r);padding:44px 20px;text-align:center;color:var(--muted)}
+@media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.grid{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="imoveis"><div class="wrap">
+  <span class="eyebrow">Imóveis</span>
+  <h2>Encontre o imóvel certo</h2>
+  <p class="sub">Os valores seguem a tabela de captação da Morebem e podem mudar sem aviso. Confirme condições e disponibilidade com um corretor.</p>
+  <div class="fbar">
+    <div class="tabs" role="group" aria-label="Tipo de negócio" id="ftabs">
+      <button type="button" class="tab" data-t="venda" aria-pressed="true">Comprar</button>
+      <button type="button" class="tab" data-t="anual" aria-pressed="false">Locação anual</button>
+      <button type="button" class="tab" data-t="temporada" aria-pressed="false">Temporada</button>
+    </div>
+    <div class="fld"><label for="f-reg">Bairro</label><select id="f-reg"></select></div>
+    <div class="fld"><label for="f-cat">Tipo</label><select id="f-cat"></select></div>
+    <div class="fld"><label for="f-dorm">Dormitórios</label><select id="f-dorm"><option value="">Qualquer</option><option value="1">1 ou mais</option><option value="2">2 ou mais</option><option value="3">3 ou mais</option><option value="4">4 ou mais</option></select></div>
+    <div class="fld"><label for="f-max">Valor máximo</label><select id="f-max"></select></div>
+    <div class="fld"><label for="f-ord">Ordenar</label><select id="f-ord"><option value="rel">Destaques</option><option value="asc">Menor valor</option><option value="desc">Maior valor</option></select></div>
+  </div>
+  <div class="meta"><span id="count" aria-live="polite"></span><button class="btn ghost sm" id="clear" type="button">Limpar filtros</button></div>
+  <div class="grid" id="grid"></div>
+  <button class="btn ghost more" id="more" type="button" hidden>Ver mais imóveis</button>
+</div></section>
+
+<!-- BAIRROS -->
+<style>
+.bairros{background:#fff;border-block:1px solid var(--line)}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.bt{position:relative;border:0;border-radius:var(--r);padding:20px 18px;min-height:128px;text-align:left;cursor:pointer;color:#fff;background:var(--gray);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.bt:nth-child(3n+1){background:var(--red)}
+.bt:nth-child(3n+2){background:var(--dark2)}
+.bt b{font:600 19px var(--display);position:relative}
+.bt span{font-size:13px;opacity:.85;position:relative}
+.bt::after{content:"";position:absolute;right:-18px;top:-10px;width:92px;height:92px;background:rgba(255,255,255,.12);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.bt:hover{filter:brightness(1.08)}
+@media (max-width:900px){.bgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<section class="sec bairros" id="bairros"><div class="wrap">
+  <span class="eyebrow">Onde estamos</span>
+  <h2>Imóveis por bairro</h2>
+  <p class="sub">Toque em um bairro para ver o que está disponível nele.</p>
+  <div class="bgrid" id="bgrid"></div>
+</div></section>
+
+<!-- SERVIÇOS -->
+<style>
+.sv{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.svc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.svc i{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--red-soft);color:var(--red);font:700 18px var(--display);font-style:normal;margin-bottom:14px}
+.svc h3{font-size:18px;font-weight:600;margin-bottom:6px}
+.svc p{margin:0;color:var(--muted);font-size:15px}
+@media (max-width:900px){.sv{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="servicos"><div class="wrap">
+  <span class="eyebrow">Como ajudamos</span>
+  <h2>Um corretor para cada etapa</h2>
+  <div class="sv">
+    <div class="svc"><i>1</i><h3>Compra</h3><p>Você conta o que procura e recebe uma seleção enxuta, com visita marcada nos dias que combinam com a sua agenda.</p></div>
+    <div class="svc"><i>2</i><h3>Locação anual e temporada</h3><p>Opções para morar no ano todo ou passar a temporada, com valores por diária e faixa de preço por época.</p></div>
+    <div class="svc"><i>3</i><h3>Venda e avaliação</h3><p>Avaliação de mercado do seu imóvel e divulgação nos canais da Morebem, com acompanhamento até a escritura.</p></div>
+  </div>
+</div></section>
+
+<!-- VENDER -->
+<style>
+.sell{background:var(--dark);color:#fff}
+.sell-in{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.sell h2{color:#fff}
+.sell .sub{color:#b9bbc0}
+.sell ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px;color:#e6e7ea}
+.sell li{padding-left:26px;position:relative}
+.sell li::before{content:"";position:absolute;left:0;top:9px;width:12px;height:2px;background:var(--red)}
+.sform{background:#fff;color:var(--ink);border-radius:20px;padding:22px;display:grid;gap:12px}
+.sform h3{font-size:20px;font-weight:600}
+.sform .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sform .note{font-size:12.5px;color:var(--muted)}
+@media (max-width:900px){.sell-in{grid-template-columns:1fr}}
+</style>
+<section class="sec sell" id="vender"><div class="wrap sell-in">
+  <div>
+    <span class="eyebrow" style="color:#ff9a9f">Para proprietários</span>
+    <h2>Quer vender ou alugar o seu imóvel?</h2>
+    <p class="sub">Receba uma avaliação de mercado e saiba em quanto tempo e por qual valor o seu imóvel tende a negociar.</p>
+    <ul><li>Avaliação com base em imóveis parecidos na região</li><li>Divulgação para compradores, inquilinos e temporada</li><li>Atendimento direto, sem repasse entre setores</li></ul>
+  </div>
+  <form class="sform" id="sform" aria-label="Pedir avaliação">
+    <h3>Peça sua avaliação</h3>
+    <div class="fld"><label for="s-nome">Seu nome</label><input id="s-nome" autocomplete="name" placeholder="Como devemos chamar você"></div>
+    <div class="r2">
+      <div class="fld"><label for="s-obj">Objetivo</label><select id="s-obj"><option>Vender</option><option>Alugar o ano todo</option><option>Alugar por temporada</option></select></div>
+      <div class="fld"><label for="s-tipo">Imóvel</label><select id="s-tipo"><option>Apartamento</option><option>Casa</option><option>Terreno</option><option>Sala comercial</option></select></div>
+    </div>
+    <div class="r2">
+      <div class="fld"><label for="s-bairro">Bairro</label><input id="s-bairro" placeholder="Ex.: Centro"></div>
+      <div class="fld"><label for="s-dorm">Dormitórios</label><input id="s-dorm" inputmode="numeric" placeholder="Ex.: 3"></div>
+    </div>
+    <a class="btn" id="s-go" href="#contato" target="_blank" rel="noopener">Enviar para a Morebem</a>
+    <p class="note" id="s-note">A mensagem abre pronta no aplicativo. Nada é enviado antes de você confirmar lá.</p>
+  </form>
+</div></section>
+
+<!-- SOBRE -->
+<style>
+.about{display:grid;grid-template-columns:.9fr 1.1fr;gap:44px;align-items:center}
+.abox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:34px;display:grid;place-items:center}
+.abox svg{width:min(100%,360px);height:auto}
+.facts{display:grid;gap:10px;margin:20px 0 0;padding:0;list-style:none}
+.facts li{display:flex;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px}
+.facts b{font:600 13px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--red);min-width:100px}
+@media (max-width:900px){.about{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="sobre"><div class="wrap about">
+  <div class="abox" id="about-logo"></div>
+  <div>
+    <span class="eyebrow">Sobre a Morebem</span>
+    <h2>Oportunidades imobiliárias em Balneário Camboriú</h2>
+    <p class="sub">A Morebem trabalha com compra, venda e locação na cidade e na região. O foco é apresentar poucas opções boas, com informação clara sobre valor, localização e condições antes da visita.</p>
+    <ul class="facts">
+      <li><b>Atuação</b><span>Venda, locação anual e temporada</span></li>
+      <li><b>Região</b><span>Balneário Camboriú e entorno, de Itapema a Itajaí</span></li>
+      <li><b>Corretor</b><span>Michel Leal · CRECI-SC 23319</span></li>
+      <li><b>Instagram</b><span><a href="https://www.instagram.com/morebem_bc" target="_blank" rel="noopener">@morebem_bc</a></span></li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- CONTATO -->
+<style>
+.contact{background:var(--red);color:#fff;text-align:center;padding:64px 0}
+.contact h2{color:#fff;font-size:clamp(26px,3.6vw,40px)}
+.contact p{max-width:52ch;margin:12px auto 24px;opacity:.92}
+.contact .btn{background:#fff;color:var(--red)}
+.contact .btn:hover{background:#f6e3e4}
+.contact .btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+.contact .btn.ghost:hover{background:#fff;color:var(--red)}
+.crow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+</style>
+<section class="contact" id="contato"><div class="wrap">
+  <h2>Vamos conversar sobre o seu próximo imóvel</h2>
+  <p>Diga o que você procura e receba uma seleção sob medida.</p>
+  <div class="crow"><a class="btn" id="cta-c" href="#" target="_blank" rel="noopener">Falar com a Morebem</a><a class="btn ghost" href="https://www.instagram.com/morebem_bc" target="_blank" rel="noopener">Ver o Instagram</a></div>
+</div></section>
+</main>
+
+<style>
+.ftr{background:var(--dark);color:#b9bbc0;padding:44px 0 28px}
+.ftr-in{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px}
+.ftr h4{font:600 12px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#fff;margin:0 0 12px}
+.ftr a{display:block;color:#b9bbc0;text-decoration:none;padding:3px 0}
+.ftr a:hover{color:#fff}
+.ftr .logo{height:46px;margin-bottom:14px}
+.ftr small{display:block;margin-top:30px;padding-top:18px;border-top:1px solid #2c2d32;font-size:12.5px;color:#8b8d93}
+@media (max-width:760px){.ftr-in{grid-template-columns:1fr}}
+</style>
+<footer class="ftr"><div class="wrap">
+  <div class="ftr-in">
+    <div><div id="logo-f"></div><p style="margin:0;max-width:34ch">Compra, venda e locação em Balneário Camboriú e região.</p></div>
+    <div><h4>Imóveis</h4><a href="#imoveis" data-go="venda">Comprar</a><a href="#imoveis" data-go="anual">Locação anual</a><a href="#imoveis" data-go="temporada">Temporada</a><a href="#vender">Anunciar o seu imóvel</a></div>
+    <div><h4>Contato</h4><a href="https://www.instagram.com/morebem_bc" target="_blank" rel="noopener">Instagram @morebem_bc</a><span>Balneário Camboriú, SC</span><span>Michel Leal · CRECI-SC 23319</span></div>
+  </div>
+  <small>Valores e disponibilidade sujeitos a alteração sem aviso prévio. As imagens dos imóveis são ilustrativas.</small>
+</div></footer>
+
+<!-- Ficha do imóvel -->
+<style>
+.shade{position:fixed;inset:0;background:rgba(20,18,18,.55);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.shade.on{display:flex}
+.modal{background:#fff;border-radius:20px;max-width:640px;width:100%;max-height:92vh;overflow:auto;position:relative}
+.modal .cv{aspect-ratio:16/8}
+.mx{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;cursor:pointer;font-size:20px;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.mb{padding:20px 24px 24px}
+.mb h2{font-size:24px;font-weight:600}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.pill{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px}
+.pill b{display:block;font:700 18px var(--display)}
+.mprice{font:700 30px var(--display);letter-spacing:-.02em;margin:8px 0 2px}
+.tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tg span{background:var(--red-soft);color:var(--red-d);font:600 12px var(--display);padding:4px 10px;border-radius:999px}
+.mnote{font-size:13px;color:var(--muted);margin:12px 0 18px}
+</style>
+<div class="shade" id="shade" role="dialog" aria-modal="true" aria-label="Ficha do imóvel"><div class="modal" id="modal"></div></div>
+
+<script>
+(function(){
+'use strict';
+/* Contato: coloque o número com DDI e DDD, só dígitos (ex.: 5547999999999). Sem número, os botões levam ao Instagram. */
+var CFG={whats:'',ig:'morebem_bc'};
+var TIPO={venda:'Comprar',anual:'Locação anual',temporada:'Temporada'};
+var BANDS={
+ venda:[['','Sem limite'],[500000,'até R$ 500 mil'],[800000,'até R$ 800 mil'],[1200000,'até R$ 1,2 mi'],[2000000,'até R$ 2 mi'],[4000000,'até R$ 4 mi']],
+ anual:[['','Sem limite'],[1500,'até R$ 1.500'],[2500,'até R$ 2.500'],[4000,'até R$ 4.000']],
+ temporada:[['','Sem limite'],[300,'até R$ 300 / dia'],[500,'até R$ 500 / dia'],[800,'até R$ 800 / dia'],[1500,'até R$ 1.500 / dia']]
+};
+var DATA=[],BY={},S={t:'venda',reg:'',cat:'',dorm:'',max:'',ord:'rel',n:15};
+
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function brl(n){return 'R$ '+Math.round(n).toLocaleString('pt-BR')}
+function link(msg){return CFG.whats?'https://wa.me/'+CFG.whats+'?text='+encodeURIComponent(msg):'https://ig.me/m/'+CFG.ig}
+function ctaLabel(){return CFG.whats?'Falar no WhatsApp':'Chamar no Instagram'}
+
+/* ---------- logo ---------- */
+var ICON='<path fill="GRAY" d="M12,405 L125,100 C138,60 150,26 180,23 C212,22 226,52 240,80 L300,200 L300,396 L270,404 C255,404 248,396 238,376 L196,272 C192,264 188,264 184,272 L150,355 C140,376 138,396 120,402 C90,406 50,407 12,405 Z"/><path fill="RED" d="M300,198 L362,66 C376,30 388,20 408,20 C432,20 448,44 462,76 L575,385 C580,396 580,397 570,397 L470,397 C462,397 456,392 452,380 L404,240 C401,232 398,232 395,240 L345,372 C338,388 322,396 300,396 Z"/>';
+function logo(light,cls){
+  var g=light?'#f2f2f2':'#626262',r=light?'#e5474f':'#b83138';
+  return '<svg class="'+(cls||'logo')+'" viewBox="0 0 1120 232" role="img" aria-label="Morebem oportunidades imobiliárias"><g transform="scale(.5)"><svg x="0" y="0" width="628" height="440" viewBox="0 0 600 421">'+ICON.replace('GRAY',g).replace('RED',r)+'</svg></g>'+
+   '<text x="346" y="168" font-family="Montserrat,Helvetica Neue,Arial,sans-serif" font-size="186" font-weight="300" fill="'+g+'" textLength="772" lengthAdjust="spacingAndGlyphs">MORE<tspan fill="'+r+'" font-weight="400">BEM</tspan></text>'+
+   '<text x="348" y="222" font-family="Montserrat,Helvetica Neue,Arial,sans-serif" font-size="31" font-weight="500" fill="'+g+'" textLength="770" lengthAdjust="spacing">OPORTUNIDADES IMOBILIÁRIAS</text></svg>';
+}
+/* o ícone interno precisa de escala: ajusta o viewBox externo ao desenho */
+function logoFix(h){return h}
+
+/* ---------- skyline ---------- */
+function skyline(){
+  var b=[[10,90,34],[48,140,40],[92,190,46],[142,110,36],[182,215,52],[238,150,40],[282,230,50],[336,120,38],[378,175,44],[426,100,34],[464,150,44]],h='';
+  b.forEach(function(x,i){
+    var fill=i%3===0?'#b83138':i%3===1?'#626262':'#3a3b3f';
+    h+='<rect x="'+x[0]+'" y="'+(250-x[1])+'" width="'+x[2]+'" height="'+x[1]+'" fill="'+fill+'" opacity="'+(i%2?'.92':'1')+'"/>';
+    for(var y=250-x[1]+12;y<236;y+=16)for(var k=x[0]+7;k<x[0]+x[2]-8;k+=11)h+='<rect x="'+k+'" y="'+y+'" width="5" height="7" fill="#fff" opacity=".28"/>';
+  });
+  return h+'<rect x="0" y="246" width="520" height="4" fill="#1b1c1f"/>';
+}
+
+/* ---------- capas ilustrativas ---------- */
+function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+function cover(p,big){
+  var h=hash(p.n+p.r),v=h%4,pal=[['#4a4b50','#2b2c30'],['#b83138','#7d1e24'],['#8a8b8f','#55565a'],['#2b2c30','#17181b']][v];
+  var id='g'+(h%100000),s='<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+pal[0]+'"/><stop offset="1" stop-color="'+pal[1]+'"/></linearGradient></defs><rect width="400" height="240" fill="url(#'+id+')"/>';
+  var cat=p.c;
+  if(cat==='Casa'){
+    s+='<path d="M110 150 L200 84 L290 150 V210 H110Z" fill="#fff" opacity=".16"/><rect x="180" y="160" width="40" height="50" fill="#fff" opacity=".22"/><rect x="128" y="162" width="32" height="26" fill="#fff" opacity=".22"/><rect x="240" y="162" width="32" height="26" fill="#fff" opacity=".22"/>';
+  }else if(cat==='Terreno'||cat==='Rural'){
+    for(var i=0;i<8;i++)s+='<path d="M0 '+(120+i*16)+' L400 '+(100+i*18)+'" stroke="#fff" stroke-opacity=".14" stroke-width="2"/>';
+    s+='<path d="M120 190 L180 150 L290 160 L330 200 Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="6 5"/>';
+  }else{
+    var x=24,k=0;
+    while(x<380){var w=26+((h>>k)&15)*2,ht=70+(((h>>(k+3))&15)*8);
+      s+='<rect x="'+x+'" y="'+(214-ht)+'" width="'+w+'" height="'+ht+'" fill="#fff" opacity="'+(k%2?'.14':'.22')+'"/>';
+      for(var yy=214-ht+10;yy<202;yy+=14)for(var xx=x+6;xx<x+w-8;xx+=10)s+='<rect x="'+xx+'" y="'+yy+'" width="4" height="6" fill="#fff" opacity=".35"/>';
+      x+=w+8;k=(k+2)%24;}
+  }
+  s+='<rect y="214" width="400" height="26" fill="#000" opacity=".25"/>';
+  if(p.tg&&p.tg.indexOf('Frente mar')>=0)s+='<path d="M0 226 Q25 218 50 226 T100 226 T150 226 T200 226 T250 226 T300 226 T350 226 T400 226 V240 H0Z" fill="#fff" opacity=".3"/>';
+  return s+'</svg>';
+}
+
+/* ---------- filtros ---------- */
+function regiaoCount(){var m={};DATA.forEach(function(p){m[p.z]=(m[p.z]||0)+1});return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).map(function(k){return [k,m[k]]})}
+function fillSelect(sel,opts,keep){var cur=keep?sel.value:'';sel.innerHTML=opts.map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>'}).join('');sel.value=cur}
+function fillCats(){
+  var c={};DATA.filter(function(p){return p.t===S.t}).forEach(function(p){c[p.c]=1});
+  var list=[['','Todos os tipos']].concat(Object.keys(c).sort().map(function(k){return [k,k==='Comercial'?'Sala ou comercial':k]}));
+  ['#f-cat','#h-cat'].forEach(function(id){fillSelect($(id),list,true)});
+  S.cat=$('#f-cat').value;
+}
+function fillBands(){['#f-max','#h-max'].forEach(function(id){fillSelect($(id),BANDS[S.t].map(function(b){return [String(b[0]),b[1]]}),false)});S.max=''}
+function fillRegs(){
+  var list=[['','Todos os bairros']].concat(regiaoCount().map(function(r){return [r[0],r[0]+' ('+r[1]+')']}));
+  ['#f-reg','#h-reg'].forEach(function(id){fillSelect($(id),list,true)});
+}
+function setTipo(t){
+  S.t=t;S.n=15;document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});
+  fillBands();fillCats();render();
+}
+function list(){
+  var max=+S.max||0,dm=+S.dorm||0;
+  var l=DATA.filter(function(p){
+    if(p.t!==S.t)return false;if(S.reg&&p.z!==S.reg)return false;if(S.cat&&p.c!==S.cat)return false;
+    if(dm&&(p.d||0)<dm)return false;if(max&&p.v>max)return false;return true;
+  });
+  if(S.ord==='asc')l.sort(function(a,b){return a.v-b.v});
+  else if(S.ord==='desc')l.sort(function(a,b){return b.v-a.v});
+  else l.sort(function(a,b){var fa=a.tg&&a.tg.indexOf('Frente mar')>=0?1:0,fb=b.tg&&b.tg.indexOf('Frente mar')>=0?1:0;return (fb-fa)||(a.c==='Apartamento'?0:1)-(b.c==='Apartamento'?0:1)||(b.d||0)-(a.d||0)});
+  return l;
+}
+function priceHtml(p){
+  var u=p.t==='anual'?' /mês':p.t==='temporada'?' /diária':'';
+  var h='<div class="price num">'+brl(p.v)+'<small>'+u+'</small>';
+  if(p.mn&&p.mx)h+='<span class="rg">varia de '+brl(p.mn)+' a '+brl(p.mx)+' conforme a época</span>';
+  return h+'</div>';
+}
+function specs(p){
+  var a=[];
+  if(p.d!=null&&p.c!=='Terreno')a.push(p.d+' dorm.');
+  if(p.s)a.push(p.s+(p.s>1?' suítes':' suíte'));
+  if(p.g)a.push(p.g+(p.g>1?' vagas':' vaga'));
+  if(p.a)a.push(p.a+' m²');
+  return a;
+}
+function cardHtml(p){
+  var sp=specs(p),fm=p.tg&&p.tg.indexOf('Frente mar')>=0;
+  var catN=p.c==='Comercial'?'Comercial':p.c;
+  return '<button class="card" data-r="'+esc(p.r)+'" type="button" aria-label="Ver '+esc(p.n)+'"><div class="cv">'+cover(p)+'<span class="badge">'+esc(catN)+'</span>'+(fm?'<span class="badge fm">Frente mar</span>':'')+'</div><div class="cb"><h3>'+esc(p.n)+'</h3><div class="loc">'+esc(p.z)+(p.via?' · '+esc(p.via):'')+'</div>'+(sp.length?'<div class="spec num">'+sp.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':'')+priceHtml(p)+'</div></button>';
+}
+function render(){
+  var l=list();
+  $('#count').textContent=l.length+(l.length===1?' imóvel encontrado':' imóveis encontrados')+' · '+TIPO[S.t];
+  $('#grid').innerHTML=l.length?l.slice(0,S.n).map(cardHtml).join(''):'<div class="empty" style="grid-column:1/-1">Nenhum imóvel com esses filtros. Amplie o valor ou escolha outro bairro, ou conte o que você procura e a Morebem busca para você.</div>';
+  $('#more').hidden=l.length<=S.n;
+  $('#more').textContent='Ver mais imóveis ('+(l.length-S.n)+')';
+}
+
+/* ---------- ficha ---------- */
+function openCard(r){
+  var p=BY[r];if(!p)return;var sp=specs(p);
+  var msg='Olá! Tenho interesse no imóvel '+p.n+' ('+p.z+'), ref. '+p.r+', anunciado no site da Morebem.';
+  var pills='';
+  if(p.d!=null&&p.c!=='Terreno')pills+='<div class="pill"><b class="num">'+p.d+'</b>dormitórios</div>';
+  if(p.s)pills+='<div class="pill"><b class="num">'+p.s+'</b>'+(p.s>1?'suítes':'suíte')+'</div>';
+  if(p.g)pills+='<div class="pill"><b class="num">'+p.g+'</b>'+(p.g>1?'vagas':'vaga')+'</div>';
+  if(p.a)pills+='<div class="pill"><b class="num">'+p.a+'</b>m²</div>';
+  var tags=(p.tg||[]).map(function(t){return '<span>'+esc(t)+'</span>'}).join('');
+  var u=p.t==='anual'?' por mês':p.t==='temporada'?' por diária':'';
+  $('#modal').innerHTML='<button class="mx" data-x aria-label="Fechar">×</button><div class="cv">'+cover(p,true)+'</div><div class="mb"><div class="eyebrow">'+esc(TIPO[p.t])+' · Ref. '+esc(p.r)+'</div><h2 style="margin-top:6px">'+esc(p.n)+'</h2><div class="loc">'+esc(p.c==='Comercial'?'Sala ou comercial':p.c)+' · '+esc(p.z)+(p.via?' · '+esc(p.via):'')+', Balneário Camboriú</div><div class="mprice num">'+brl(p.v)+'<small style="font:400 14px var(--body);color:var(--muted)">'+u+'</small></div>'+(p.mn&&p.mx?'<div class="loc">Na temporada o valor varia de '+brl(p.mn)+' a '+brl(p.mx)+' por diária.</div>':'')+(pills?'<div class="pills">'+pills+'</div>':'')+(tags?'<div class="tg">'+tags+'</div>':'')+'<p class="mnote">Valor sujeito a alteração. O endereço completo e as condições são passados no atendimento.</p><a class="btn" target="_blank" rel="noopener" href="'+esc(link(msg))+'">'+ctaLabel()+'</a></div>';
+  $('#shade').classList.add('on');
+  var x=$('#modal [data-x]');if(x)x.focus();
+}
+function closeCard(){$('#shade').classList.remove('on')}
+
+/* ---------- início ---------- */
+function stats(){
+  var reg=regiaoCount().length;
+  var cnt=function(t){return DATA.filter(function(p){return p.t===t}).length};
+  var fm=DATA.filter(function(p){return p.tg&&p.tg.indexOf('Frente mar')>=0}).length;
+  $('#stats').innerHTML=[[DATA.length,'imóveis anunciados'],[cnt('venda'),'à venda'],[cnt('anual')+cnt('temporada'),'para alugar'],[reg,'bairros e cidades']].map(function(s){return '<div class="stat"><b class="num">'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join('');
+}
+function bairros(){
+  var l=regiaoCount().slice(0,8);
+  $('#bgrid').innerHTML=l.map(function(r){return '<button class="bt" type="button" data-bz="'+esc(r[0])+'"><b>'+esc(r[0])+'</b><span class="num">'+r[1]+' imóveis</span></button>'}).join('');
+}
+function updateSell(){
+  var m='Olá! Quero uma avaliação. Objetivo: '+$('#s-obj').value+'. Imóvel: '+$('#s-tipo').value+($('#s-bairro').value?' no bairro '+$('#s-bairro').value:'')+($('#s-dorm').value?', '+$('#s-dorm').value+' dormitórios':'')+'.'+($('#s-nome').value?' Meu nome é '+$('#s-nome').value+'.':'');
+  $('#s-go').href=link(m);$('#s-go').textContent=CFG.whats?'Enviar pelo WhatsApp':'Falar pelo Instagram';
+  $('#s-note').textContent=CFG.whats?'A mensagem abre pronta no WhatsApp. Nada é enviado antes de você confirmar lá.':'O Instagram abre a conversa com a Morebem. Descreva o imóvel por lá.';
+}
+function bind(){
+  document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){setTipo(b.dataset.t)})});
+  [['#f-reg','reg'],['#f-cat','cat'],['#f-dorm','dorm'],['#f-max','max'],['#f-ord','ord']].forEach(function(x){$(x[0]).addEventListener('change',function(){S[x[1]]=this.value;S.n=15;render()})});
+  $('#hsearch').addEventListener('submit',function(e){
+    e.preventDefault();S.reg=$('#h-reg').value;S.cat=$('#h-cat').value;S.dorm=$('#h-dorm').value;S.max=$('#h-max').value;S.n=15;
+    $('#f-reg').value=S.reg;$('#f-cat').value=S.cat;$('#f-dorm').value=S.dorm;$('#f-max').value=S.max;render();
+    $('#imoveis').scrollIntoView({behavior:'smooth'});
+  });
+  $('#clear').addEventListener('click',function(){S.reg=S.cat=S.dorm=S.max='';S.ord='rel';S.n=15;['#f-reg','#f-cat','#f-dorm','#f-max'].forEach(function(i){$(i).value=''});$('#f-ord').value='rel';render()});
+  $('#more').addEventListener('click',function(){S.n+=15;render()});
+  $('#grid').addEventListener('click',function(e){var c=e.target.closest('[data-r]');if(c)openCard(c.dataset.r)});
+  $('#shade').addEventListener('click',function(e){if(e.target.id==='shade'||e.target.closest('[data-x]'))closeCard()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeCard()});
+  $('#bgrid').addEventListener('click',function(e){var b=e.target.closest('[data-bz]');if(!b)return;S.reg=b.dataset.bz;$('#f-reg').value=S.reg;S.n=15;render();$('#imoveis').scrollIntoView({behavior:'smooth'})});
+  document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(){setTipo(a.dataset.go);$('#nav').classList.remove('open')})});
+  $('#burger').addEventListener('click',function(){var o=$('#nav').classList.toggle('open');this.setAttribute('aria-expanded',o)});
+  $('#nav').addEventListener('click',function(e){if(e.target.tagName==='A')this.classList.remove('open')});
+  ['s-nome','s-obj','s-tipo','s-bairro','s-dorm'].forEach(function(i){$('#'+i).addEventListener('input',updateSell)});
+  $('#sform').addEventListener('submit',function(e){e.preventDefault()});
+}
+function chrome(){
+  $('#logo-h').innerHTML=logo(false,'logo');$('#logo-f').innerHTML=logo(true,'logo');$('#about-logo').innerHTML=logo(false,'');
+  $('#sky').innerHTML=skyline();
+  var c=$('#cta-h');c.href=link('Olá! Vim pelo site da Morebem e gostaria de conversar sobre imóveis.');c.target='_blank';c.rel='noopener';c.textContent=CFG.whats?'Falar no WhatsApp':'Chamar no Instagram';
+  var c2=$('#cta-c');c2.href=link('Olá! Vim pelo site da Morebem e gostaria de conversar sobre imóveis.');c2.textContent=ctaLabel();
+  updateSell();
+}
+chrome();bind();
+fetch('imoveis-publico.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  DATA=d;DATA.forEach(function(p){BY[p.r]=p});
+  fillRegs();fillBands();fillCats();stats();bairros();render();
+}).catch(function(){$('#grid').innerHTML='<div class="empty" style="grid-column:1/-1">Não foi possível carregar os imóveis agora. Atualize a página ou fale com a Morebem.</div>'});
+})();
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Painel Morebem</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 421'%3E%3Cpath fill='%23626262' d='M12,405 L125,100 C138,60 150,26 180,23 C212,22 226,52 240,80 L300,200 L300,396 L270,404 C255,404 248,396 238,376 L196,272 C192,264 188,264 184,272 L150,355 C140,376 138,396 120,402 C90,406 50,407 12,405 Z'/%3E%3Cpath fill='%23B83138' d='M300,198 L362,66 C376,30 388,20 408,20 C432,20 448,44 462,76 L575,385 C580,396 580,397 570,397 L470,397 C462,397 456,392 452,380 L404,240 C401,232 398,232 395,240 L345,372 C338,388 322,396 300,396 Z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='136 346 312 220'%3E%3Cpath fill='%233b3b3d' d='M208 354 L142 558 L225 558 L264 458 L291 511 L291 496 Z'/%3E%3Cpath fill='%23c71f2d' d='M376 353 L293 497 L293 511 L320 458 L360 558 L442 558 Z'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--red:#b83138;--red-d:#9a262c;--red-soft:#f6e3e4;--gray:#626262;--ink:#1b1c1f;--muted:#6b6e74;--line:#e3e1df;--bg:#f5f4f1;--card:#fff;--dark:#17181b;--dark2:#222327;--ok:#1d7a4a;--ok-bg:#e6f4ec;--warn:#9a6a00;--warn-bg:#fff4d6;--err:#b3261e;--err-bg:#fbe5e3;--display:'Montserrat',Arial,sans-serif;--body:'DM Sans',Arial,sans-serif}
@@ -132,8 +132,8 @@ a{color:var(--red)}
 <script>
 (function(){
 'use strict';
-var ICON='<svg viewBox="0 0 600 421" width="34" height="24" aria-hidden="true"><path fill="#9a9a9a" d="M12,405 L125,100 C138,60 150,26 180,23 C212,22 226,52 240,80 L300,200 L300,396 L270,404 C255,404 248,396 238,376 L196,272 C192,264 188,264 184,272 L150,355 C140,376 138,396 120,402 C90,406 50,407 12,405 Z"/><path fill="#e5474f" d="M300,198 L362,66 C376,30 388,20 408,20 C432,20 448,44 462,76 L575,385 C580,396 580,397 570,397 L470,397 C462,397 456,392 452,380 L404,240 C401,232 398,232 395,240 L345,372 C338,388 322,396 300,396 Z"/></svg>';
-var ICON_L=ICON.replace('#9a9a9a','#626262').replace('#e5474f','#b83138');
+var ICON='<svg viewBox="136 346 312 220" width="34" height="24" aria-hidden="true"><path fill="#c9c9c9" d="M208 354 L142 558 L225 558 L264 458 L291 511 L291 496 Z"/><path fill="#ee5560" d="M376 353 L293 497 L293 511 L320 458 L360 558 L442 558 Z"/></svg>';
+var ICON_L=ICON.replace('#c9c9c9','#3b3b3d').replace('#ee5560','#c71f2d');
 var STAGES=[['novo','Novo'],['contato','Em contato'],['visita','Visita'],['proposta','Proposta'],['fechado','Fechado'],['perdido','Perdido']];
 var TIPOS={venda:'Venda',anual:'Locação anual',temporada:'Temporada'};
 var S={user:null,imoveis:[],leads:[],view:'painel',dias:30,f:{q:'',tipo:'',reg:'',sit:'',pub:'',rev:''},sort:{k:'ref',d:1},page:0,novos:0};

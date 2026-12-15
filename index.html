@@ -45,10 +45,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hdr-in{display:flex;align-items:center;gap:24px;height:68px}
 .logo{display:block;height:44px;width:auto}
 .nav{display:flex;gap:4px;margin-left:auto}
-.nav a{text-decoration:none;font:500 14px var(--display);padding:8px 12px;border-radius:8px;color:var(--gray)}
+.nav a{white-space:nowrap;text-decoration:none;font:500 14px var(--display);padding:8px 10px;border-radius:8px;color:var(--gray)}
 .nav a:hover{color:var(--red);background:var(--red-soft)}
 .burger{display:none;margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;width:42px;height:42px;cursor:pointer}
-@media (max-width:900px){.nav{display:none;position:absolute;left:0;right:0;top:68px;background:#fff;border-bottom:1px solid var(--line);flex-direction:column;padding:10px 20px 16px}.nav.open{display:flex}.burger{display:block}.hdr .btn{display:none}}
+@media (max-width:1120px){.nav{display:none;position:absolute;left:0;right:0;top:68px;background:#fff;border-bottom:1px solid var(--line);flex-direction:column;padding:10px 20px 16px}.nav.open{display:flex}.burger{display:block}.hdr .btn{display:none}}
 </style>
 <header class="hdr"><div class="wrap hdr-in">
   <a href="#topo" aria-label="Morebem, início" id="logo-h"></a>
@@ -162,7 +162,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <button type="button" class="tab" data-t="anual" aria-pressed="false">Locação anual</button>
       <button type="button" class="tab" data-t="temporada" aria-pressed="false">Temporada</button>
     </div>
-    <div class="fld"><label for="f-q">Código ou nome</label><input id="f-q" type="search" placeholder="Ex.: MBV 455 ou Atlantis" autocomplete="off"></div>
+    <div class="fld"><label for="f-q">Código ou nome</label><input id="f-q" type="search" placeholder="Ex.: MBV 455" autocomplete="off"></div>
     <div class="fld"><label for="f-reg">Bairro</label><select id="f-reg"></select></div>
     <div class="fld"><label for="f-cat">Tipo</label><select id="f-cat"></select></div>
     <div class="fld"><label for="f-dorm">Dormitórios</label><select id="f-dorm"><option value="">Qualquer</option><option value="1">1 ou mais</option><option value="2">2 ou mais</option><option value="3">3 ou mais</option><option value="4">4 ou mais</option></select></div>

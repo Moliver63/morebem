@@ -274,11 +274,27 @@ button,input,select,textarea{font:inherit;color:inherit}
 .contact .btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
 .contact .btn.ghost:hover{background:#fff;color:var(--red)}
 .crow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.lform{max-width:520px;margin:34px auto 0;background:#fff;color:var(--ink);border-radius:18px;padding:22px;text-align:left;display:grid;gap:12px}
+.lform h3{font-size:18px;font-weight:600}
+.lform .lrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lform .fld textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;min-height:76px;resize:vertical}
+.lform .btn{background:var(--red);color:#fff;justify-self:start}
+.lform .btn:hover{background:var(--red-d)}
+.lform .lmsg{margin:0;font-size:14px;color:var(--muted);min-height:1.2em}
+@media (max-width:560px){.lform .lrow{grid-template-columns:1fr}}
 </style>
 <section class="contact" id="contato"><div class="wrap">
   <h2>Vamos conversar sobre o seu próximo imóvel</h2>
   <p>Diga o que você procura e receba uma seleção sob medida.</p>
   <div class="crow"><a class="btn" id="cta-c" href="#" target="_blank" rel="noopener">Falar com a Morebem</a><a class="btn ghost" href="https://www.instagram.com/morebem_bc" target="_blank" rel="noopener">Ver o Instagram</a></div>
+  <form class="lform" id="lform" hidden aria-label="Pedir contato">
+    <h3>Prefere que a gente entre em contato?</h3>
+    <div class="lrow"><label class="fld"><span>Seu nome</span><input name="nome" required maxlength="120" autocomplete="name"></label><label class="fld"><span>Telefone ou WhatsApp</span><input name="telefone" type="tel" maxlength="30" autocomplete="tel"></label></div>
+    <label class="fld"><span>O que você procura?</span><textarea name="mensagem" maxlength="1000" placeholder="Ex.: apartamento de 3 quartos no Centro para comprar"></textarea></label>
+    <input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <button class="btn" type="submit">Enviar</button>
+    <p class="lmsg" id="lmsg" role="status"></p>
+  </form>
 </div></section>
 </main>
 
@@ -500,11 +516,27 @@ function chrome(){
   var c2=$('#cta-c');c2.href=link('Olá! Vim pelo site da Morebem e gostaria de conversar sobre imóveis.');c2.textContent=ctaLabel();
   updateSell();
 }
+function start(){
 chrome();bind();
 fetch('imoveis-publico.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
   DATA=d;DATA.forEach(function(p){BY[p.r]=p});
   fillRegs();fillBands();fillCats();stats();bairros();render();
 }).catch(function(){$('#grid').innerHTML='<div class="empty" style="grid-column:1/-1">Não foi possível carregar os imóveis agora. Atualize a página ou fale com a Morebem.</div>'});
+}
+/* Quando o site roda no servidor da Morebem, o contato vem do painel e o formulário de lead aparece. */
+function leadForm(){
+  var f=$('#lform');f.hidden=false;
+  f.addEventListener('submit',function(e){
+    e.preventDefault();var b=f.querySelector('button'),m=$('#lmsg');b.disabled=true;m.textContent='Enviando…';
+    var d={};new FormData(f).forEach(function(v,k){d[k]=v});
+    fetch('api/public/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.erro||'Erro');return j})}).then(function(){f.reset();m.textContent='Recebemos seu contato. Em breve um corretor fala com você.';b.disabled=false}).catch(function(er){m.textContent=er.message;b.disabled=false});
+  });
+}
+fetch('api/public/config').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(c){
+  if(c.whats)CFG.whats=String(c.whats).replace(/\D/g,'');
+  if(c.ig)CFG.ig=c.ig;
+  start();leadForm();
+}).catch(start);
 })();
 </script>
 </body>

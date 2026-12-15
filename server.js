@@ -27,8 +27,9 @@ let db = null;
 let pgPool = null;
 let saving = Promise.resolve();
 
+const DEFAULT_WHATS = process.env.WHATSAPP || '5547999465824';
 function emptyDb() {
-  return { meta: { secret: crypto.randomBytes(32).toString('hex') }, users: [], invites: [], imoveis: [], leads: [], audit: [], config: { whats: '', ig: 'morebem_bc', creci: 'CRECI-SC 23319', corretor: 'Michel Leal' } };
+  return { meta: { secret: crypto.randomBytes(32).toString('hex') }, users: [], invites: [], imoveis: [], leads: [], audit: [], config: { whats: DEFAULT_WHATS, ig: 'morebem_bc', creci: 'CRECI-SC 23319', corretor: 'Michel Leal' } };
 }
 async function loadDb() {
   if (process.env.DATABASE_URL) {
@@ -254,7 +255,7 @@ const routes = [];
 const R = (method, re, fn, auth) => routes.push({ method, re: new RegExp('^' + re + '$'), fn, auth });
 
 /* públicas */
-R('GET', '/api/public/config', async (c) => ({ whats: db.config.whats || '', ig: db.config.ig || 'morebem_bc', creci: db.config.creci || '' }));
+R('GET', '/api/public/config', async (c) => ({ whats: db.config.whats || DEFAULT_WHATS, ig: db.config.ig || 'morebem_bc', creci: db.config.creci || '' }));
 R('POST', '/api/public/lead', async (c) => {
   if (c.b.site) return { ok: true }; // honeypot
   if (limited('lead:' + c.ip, 5, 3600e3)) throw Object.assign(new Error('Muitas tentativas. Tente mais tarde.'), { code: 429 });
